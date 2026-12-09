@@ -16,9 +16,11 @@ learning classifiers by metamorphic testing*, JSS 2011, after Chen et al. 1998).
 3. Pairs whose triangles lie within `rest_gap_m` of each other in the bind pose are left out: they already touch or
    overlap by design (a mannequin's joint balls sit inside its limbs) or are the two sides of one bending crease.
    Every other pair started apart, so a crossing between them is a limb, hand or hem that went through the body.
-4. Two more kinds of crossing are left out. Both triangles within `crease_radius_m` of one joint at rest fold together
-   at that joint under linear blend skinning (a knee in deep flexion, an armpit, a finger curl), and no weighting
-   short of a different mesh avoids it. And cloth on cloth (`cloth_materials`: a sleeve resting on a skirt) is
+4. Two more kinds of crossing are left out. Both triangles within the body's crease radius of one joint at rest fold
+   together at that joint under linear blend skinning (a knee in deep flexion, an armpit, a finger curl), and no
+   weighting short of a different mesh avoids it. The radius is the body's own: `mannequin_crease_radius_m` in the
+   ratio of the body's limb radius (`model.limb_radius_m`: the median distance from its skin to its bones) to the
+   mannequin's, so the armpit fold of a heavy body, which lies further from its shoulder joint, is a crease too. And cloth on cloth (`cloth_materials`: a sleeve resting on a skirt) is
    contact: linear blend skinning cannot hold loose cloth off itself without a cloth simulation. Skin through cloth,
    and every other pair, still counts.
 5. A frame fails when the contour of those pairs is longer than `contour_limit_m`.
@@ -41,11 +43,15 @@ class CheckSettings:
     contour_limit_m: float = 0.04
     # Bind-pose distance under which two triangles may cross: the mannequin's joint balls reach this far into its limbs.
     rest_gap_m: float = 0.06
-    # Both triangles within this of one joint at rest fold together at that joint under linear blend skinning (the
-    # mannequin's armpit lies 15 cm from its shoulder joint).
-    crease_radius_m: float = 0.15
+    # Both triangles within the body's crease radius of one joint at rest fold together at that joint under linear
+    # blend skinning. This is the radius on the calibration mannequin (`model.MANNEQUIN_LIMB_RADIUS_M`), whose armpit
+    # lies 15 cm from its shoulder joint; a body's own is this times its limb radius over the mannequin's.
+    mannequin_crease_radius_m: float = 0.15
     # Materials of loose cloth: where two of its triangles cross it is contact, not a limb through the body.
     cloth_materials: tuple[str, ...] = ()
+    # Materials of garments skinned over the body (a dressed character's): left out of the body measure the crease
+    # radius scales by, with the bones only they are skinned to. Crossings through them still count.
+    garment_materials: tuple[str, ...] = ()
     non_crease_prefixes: tuple[str, ...] = ("skirt_",)
     fps: float = 30.0
 
