@@ -41,6 +41,7 @@ def _figure(parts: list[tuple[str, np.ndarray, np.ndarray]]) -> Figure:
         name="test", path=Path("test.glb"), skeleton=skeleton, joints=np.array([0]), inverse_bind=np.eye(4)[None], positions=p,
         vertex_joints=np.zeros((n, 4), int), vertex_weights=np.tile([1.0, 0, 0, 0], (n, 1)), triangles=t, triangle_label=labels,
         welded=welded_corners(p, t), crease=crease_zones(p, t, np.eye(4)[None], ["root"], 0.15, ()),
+        crease_radius_m=0.15,
     )
 
 
@@ -97,7 +98,7 @@ def test_a_fold_at_a_joint_is_a_crease():
         name="test", path=Path("test.glb"), skeleton=skeleton, joints=np.array([0, 1]), inverse_bind=inverse_bind, positions=p,
         vertex_joints=joint_of, vertex_weights=np.tile([1.0, 0, 0, 0], (n, 1)), triangles=t,
         triangle_label=["A:j0"] * len(a[1]) + ["B:j1"] * len(b[1]), welded=welded_corners(p, t),
-        crease=crease_zones(p, t, inverse_bind, ["j0", "j1"], 0.15, ()),
+        crease=crease_zones(p, t, inverse_bind, ["j0", "j1"], 0.15, ()), crease_radius_m=0.15,
     )
     angle = np.radians(150.0)
     turn = np.array([[np.cos(angle), -np.sin(angle), 0.0], [np.sin(angle), np.cos(angle), 0.0], [0.0, 0.0, 1.0]])

@@ -123,12 +123,15 @@ def _clip_rotations(clip: ClipName, roles: list[str]) -> tuple[float, dict[str, 
     return seconds, keys
 
 
-def tube_humanoid(path: Path, names: Names, clip: ClipName) -> None:
-    """Writes the tube humanoid with one animation, `clip`, to `path`.
+def tube_humanoid(path: Path, names: Names, clip: ClipName, girth: float = 1.0) -> None:
+    """Writes the tube humanoid with one animation, `clip`, to `path`. `girth` multiplies every tube's radius (the
+    bones stay where they are): a heavy body is a girth above 1.
 
     rest: one second of identity. hand_through_torso: two seconds in which the left arm swings from the T pose down
     across the hip (a hand through the thigh and torso from about frame 25 on). thigh_swing: a one-second loop, the
     thighs 35 degrees either way, out of phase (a skirt ring around the legs is crossed by a knee)."""
+    if girth <= 0.0:
+        raise ValueError(f"tube_humanoid: girth must be positive, got {girth}")
     mapping = humanoid.CONVENTIONS[names]
     roles, rig = _rig()
     node_index = {role: 2 + i for i, role in enumerate(roles)}  # node 0 is the root, node 1 the skinned mesh
@@ -163,7 +166,7 @@ def tube_humanoid(path: Path, names: Names, clip: ClipName) -> None:
             else:
                 direction = position - rig[rig[role][0]][1]  # a leaf: along the bone's own axis
                 end = position + direction / np.linalg.norm(direction) * LEAF_M
-            vertices, tris = _tube(start, end, radius)
+            vertices, tris = _tube(start, end, radius * girth)
         positions.append(vertices)
         joints.append(np.full(len(vertices), slot))
         triangles.append(tris + offset)
